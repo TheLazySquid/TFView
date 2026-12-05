@@ -1,1 +1,1 @@
-* Added relay route for resolving user-generated content
+* Fixed user profile picture not updating

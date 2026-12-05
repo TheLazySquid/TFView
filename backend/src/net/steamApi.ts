@@ -150,17 +150,17 @@ export default class SteamApi {
 	static getUserSummary(id3: string, callback: (summary: PlayerSummary) => void) {
 		const existingSummary = Values.get("userSummary");
 		if(existingSummary) callback(existingSummary);
-		if(!Settings.get("steamApiKey")) return;
+		if(!Settings.get("steamApiKey") || flags.noSteamApi) return;
 
 		const id64 = id3ToId64(id3);
-
-		if(!flags.noSteamApi && !existingSummary) {			
-			this.summaryRequester.request(id64, 0).then((steamSummary) => {
-				const summary = this.processSteamSummary(id3, steamSummary);
-				Values.set("userSummary", summary);
-				callback(summary);
-			});
+		const onSummary = (steamSummary: SteamPlayerSummary) => {
+			const summary = this.processSteamSummary(id3, steamSummary);
+			Values.set("userSummary", summary);
+			callback(summary);
 		}
+
+		const delay = existingSummary ? 30000 : 0;
+		this.summaryRequester.request(id64, delay).then(onSummary);
 	}
 
 	static async tryGetUserFriends() {
