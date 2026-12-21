@@ -36,6 +36,7 @@ console.log("Building binary...");
 
 const features = ["COMPILED"];
 if(args.values.production) features.push("PRODUCTION");
+if(process.platform === "win32") features.push("SYSTRAY");
 
 await Bun.build({
     entrypoints: ["./src/index.ts"],
